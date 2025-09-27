@@ -1,66 +1,25 @@
-# Simple GitLab CI/CD Pipeline for shikshaspace-service
 stages:
   - build
-  - test
   - package
 
-# Variables
-variables:
-  GRADLE_OPTS: "-Dgradle.user.home=.gradle"
-  IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-  LATEST_TAG: "$CI_REGISTRY_IMAGE:latest"
-
-# Cache for faster builds
-cache:
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
-
-# Build stage
 build:
   stage: build
   image: gradle:8-jdk17
-  before_script:
-    - chmod +x gradlew
   script:
-    - echo "Building shikshaspace-service..."
-    - ./gradlew clean build -x test
-    - echo "Build completed"
+    - chmod +x gradlew
+    - ./gradlew build
   artifacts:
     paths:
       - build/libs/*.jar
-    expire_in: 1 hour
 
-# Test stage
-test:
-  stage: test
-  image: gradle:8-jdk17
-  before_script:
-    - chmod +x gradlew
-  script:
-    - echo "Running tests..."
-    - ./gradlew test
-    - echo "Tests completed"
-  artifacts:
-    reports:
-      junit: build/test-results/test/*.xml
-    expire_in: 1 day
-
-# Package stage - Build and push Docker image
 package:
   stage: package
   image: docker:latest
   services:
     - docker:dind
-  before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - echo "Building Docker image for shikshaspace-service..."
-    - docker build -t $IMAGE_TAG -t $LATEST_TAG .
-    - echo "Pushing image to registry..."
-    - docker push $IMAGE_TAG
-    - docker push $LATEST_TAG
-    - echo "Image pushed successfully"
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE:latest
   only:
-    - main
-    - develop
+    - master

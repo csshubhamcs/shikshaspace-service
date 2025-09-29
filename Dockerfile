@@ -7,8 +7,7 @@ COPY . .
 RUN chmod +x gradlew
 RUN ./gradlew bootJar
 
-# Copy the JAR with a fixed name
-RUN cp build/libs/*.jar app.jar
+RUN cp build/libs/*-SNAPSHOT.jar app.jar
 
 EXPOSE 7502
 

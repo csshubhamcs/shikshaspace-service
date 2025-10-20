@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ShikshaspaceServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ShikshaspaceServiceApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(ShikshaspaceServiceApplication.class, args);
+  }
 }
